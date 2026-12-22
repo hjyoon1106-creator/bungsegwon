@@ -1,5 +1,5 @@
 {
-  "name": "bungeoppang",
+  "name": "bungsegwon",
   "private": true,
   "scripts": {
     "test": "node tests/smoke.js"
