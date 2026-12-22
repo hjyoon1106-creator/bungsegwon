@@ -76,6 +76,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tray{padding:6px 8px 7px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:4px;text-align:left}
 .th{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;color:#fff3dc}
 .th b{font-weight:400;font-size:20px;color:#ffd56b}
+.th small{font-size:14px;color:#d9b5a3}
 .icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px 3px;align-items:center;justify-items:center}
 .icons svg{width:100%;height:21px}
 .icons .slot{width:70%;height:13px;border-radius:7px;border:1.5px dashed rgba(255,243,220,.16)}
@@ -287,9 +288,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
  </section>
 
  <section id="counter">
-  <button class="tray" id="trayR" data-f="red" aria-label="팥붕 진열대"><span class="th"><span>팥붕</span><b id="nR">0</b></span><span class="icons" id="iR"></span><span class="kb">A</span></button>
-  <button class="tray" id="trayC" data-f="cream" data-lock="3일차부터" aria-label="슈붕 진열대"><span class="th"><span>슈붕</span><b id="nC">0</b></span><span class="icons" id="iC"></span><span class="kb">S</span></button>
-  <button id="bag" aria-label="봉투 비우기"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 18v-5a10 8 0 0 1 20 0v5" stroke="#8a5a2c" stroke-width="3" fill="none"/><path d="M11 18h42l4 42H7z" fill="#dcb07a"/><path d="M32 18h21l4 42H32z" fill="#c99a62"/><path d="M11 18h42l-1 6H12z" fill="#b88850"/></svg><b id="nB"></b><small id="bagL">보관 0/8</small><span class="kb">D</span></button>
+  <button class="tray" id="trayR" data-f="red" aria-label="팥붕 진열대"><span class="th"><span>팥붕</span><span><b id="nR">0</b><small id="capR">/8</small></span></span><span class="icons" id="iR"></span><span class="kb">A</span></button>
+  <button class="tray" id="trayC" data-f="cream" data-lock="3일차부터" aria-label="슈붕 진열대"><span class="th"><span>슈붕</span><span><b id="nC"></b><small id="capC"></small></span></span><span class="icons" id="iC"></span><span class="kb">S</span></button>
+  <button id="bag" aria-label="봉투 비우기"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 18v-5a10 8 0 0 1 20 0v5" stroke="#8a5a2c" stroke-width="3" fill="none"/><path d="M11 18h42l4 42H7z" fill="#dcb07a"/><path d="M32 18h21l4 42H32z" fill="#c99a62"/><path d="M11 18h42l-1 6H12z" fill="#b88850"/></svg><b id="nB"></b><small id="bagL">봉투</small><span class="kb">D</span></button>
  </section>
  <button id="cat" aria-label="길냥이 쫓기" hidden></button>
 
@@ -477,7 +478,7 @@ const ICO={
 };
 const SHOP=[
  {id:'mold',name:'붕어빵 틀 추가',cost:[6000,14000],desc:['7 · 8 · 9번 틀이 열려요','* · 0 · # 틀이 열려요']},
- {id:'tray',name:'넓은 진열대',cost:[4000,9000],desc:['보관 한도 8 → 12마리','보관 한도 12 → 16마리']},
+ {id:'tray',name:'넓은 진열대',cost:[4000,9000],desc:['맛마다 8 → 12마리까지 올려요','맛마다 12 → 16마리까지 올려요']},
  {id:'heater',name:'연탄 난로',cost:[5000,11000],desc:['손님이 20% 더 오래 기다려요','손님이 40% 더 오래 기다려요']},
  {id:'burner',name:'고화력 버너',cost:[7000,15000],desc:['굽는 속도 +12%','굽는 속도 +24%']},
  {id:'recipe',name:'비법 반죽',cost:[8000,16000],desc:['한 마리 600원에 팔아요','한 마리 700원에 팔아요']},
@@ -590,7 +591,6 @@ const goodB=()=>G&&G.fever>0?2:GOOD_B;
 const zone=p=>p<GOOD_A?'raw':p<goodB()?'good':'burnt';
 const cap=()=>[8,12,16][S.up.tray];
 const price=()=>500+100*S.up.recipe;
-const stock=()=>G.tray.red+G.tray.cream+G.bag.red+G.bag.cream;
 function patMult(){ return (1+.2*S.up.heater+(S.up.cat?.1:0))*(S.day===1?1.25:Math.max(.78,1-.03*(S.day-1))); }
 function stageXY(el){ const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect(); return [(r.left+r.width/2-s.left)/SC,(r.top+r.height/2-s.top)/SC]; }
 function floatAt(x,y,txt,cls){ const d=document.createElement('div'); d.className='ft '+(cls||''); d.textContent=txt; d.style.left=x+'px'; d.style.top=y+'px'; fx.appendChild(d); setTimeout(()=>d.remove(),1150); }
@@ -650,7 +650,7 @@ function tapMold(i){
   } else if(m.st==='s2'){
     const q2=zone(m.p),q=(m.q1==='burnt'||q2==='burnt')?'burnt':(m.q1==='raw'||q2==='raw')?'raw':'good';
     if(q==='good'){
-      if(stock()>=cap()){ toast('진열대가 꽉 찼어요! 손님에게 먼저 건네요'); sfx('bad'); return; }
+      if(G.tray[m.fill]>=cap()){ toast((m.fill==='red'?'팥붕':'슈붕')+' 진열대가 꽉 찼어요! 손님에게 먼저 건네요'); sfx('bad'); return; }
       G.tray[m.fill]++; sfx('ding'); fly(el,$(m.fill==='red'?'trayR':'trayC'),m.fill); renderCounter();
       tipOnce('tray','진열대를 눌러 봉투에 담고, 손님을 눌러 건네요',3600);
     } else { G.wasted++; hurt(6); sfx('bad'); floatText(el,q==='raw'?'덜 익었어요':'탔어요…','bad'); }
@@ -686,11 +686,11 @@ function renderMolds(force){
 function icons(n,f){ let s=''; for(let i=0;i<8;i++) s+=i<n?(i===7&&n>8?`<span class="more">+${n-7}</span>`:fi(f)):'<span class="slot"></span>'; return s; }
 function renderCounter(){
   const t=G.tray,b=G.bag,lc=S.day<3,nb=b.red+b.cream;
-  $('nR').textContent=t.red; $('iR').innerHTML=icons(t.red,'red');
-  $('nC').textContent=lc?'':t.cream; $('iC').innerHTML=lc?'':icons(t.cream,'cream');
+  $('nR').textContent=t.red; $('capR').textContent='/'+cap(); $('iR').innerHTML=icons(t.red,'red');
+  $('nC').textContent=lc?'':t.cream; $('capC').textContent=lc?'':'/'+cap(); $('iC').innerHTML=lc?'':icons(t.cream,'cream');
   $('trayC').classList.toggle('locked',lc);
   $('nB').textContent=nb||'';
-  $('bagL').textContent=nb?(S.day<3?'팥붕 '+b.red:'팥'+b.red+' · 슈'+b.cream):'보관 '+stock()+'/'+cap();
+  $('bagL').textContent=nb?(S.day<3?'팥붕 '+b.red:'팥'+b.red+' · 슈'+b.cream):'봉투';
   $('bag').classList.toggle('has',nb>0);
 }
 function takeTray(f){
