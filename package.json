@@ -1,0 +1,10 @@
+{
+  "name": "bungeoppang",
+  "private": true,
+  "scripts": {
+    "test": "node tests/smoke.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
